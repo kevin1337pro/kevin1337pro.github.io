@@ -151,3 +151,79 @@
   .sub-photo img { aspect-ratio: 1.65; }
   .subpage .sub-button { width: fit-content; max-width: 100%; }
 }
+
+.course-practice {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: clamp(1.7rem, 5vw, 4.5rem);
+  margin-bottom: clamp(3rem, 6vw, 6rem);
+  padding: clamp(1.4rem, 4vw, 3.8rem);
+  border: 1px solid var(--sub-rule);
+  border-radius: 2px 2.8rem 2px 2px;
+  background: #edf0e3;
+}
+
+.course-practice-label {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  color: #485e43;
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+.course-practice-label .icon {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.course-practice h2 {
+  margin-top: .8rem;
+  font-size: clamp(1.9rem, 3.4vw, 3.05rem);
+  line-height: 1.05;
+  hyphens: auto;
+}
+
+.course-practice-body {
+  max-width: 62ch;
+  color: var(--sub-text);
+  font-size: 1.04rem;
+  line-height: 1.65;
+}
+
+.course-practice-body dl {
+  margin: 1.2rem 0;
+  padding-left: 1rem;
+  border-left: 2px solid #879777;
+}
+
+.course-practice-body dt {
+  color: var(--sub-ink);
+  font-weight: 650;
+}
+
+.course-practice-body dd { margin: .15rem 0 0; }
+.course-practice-body dd + dt { margin-top: .85rem; }
+
+.course-practice-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem 1.5rem;
+  padding-top: .6rem;
+  border-top: 1px solid var(--sub-rule);
+}
+
+.course-practice-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  min-height: 2.75rem;
+  color: var(--sub-ink);
+  text-underline-offset: .2em;
+}
+
+.course-practice-links .icon { width: 1.25rem; height: 1.25rem; }
+
+@media (max-width: 800px) {
+  .course-practice { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+}

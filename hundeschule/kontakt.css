@@ -1,0 +1,109 @@
+.note-workspace {
+  padding-block: clamp(2.5rem, 6vw, 5.5rem);
+}
+.note-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 7vw, 6rem);
+}
+.note-page [hidden] { display: none; }
+.note-layout legend, .note-fallback h2 {
+  margin-bottom: 1.4rem;
+  font: 500 clamp(1.7rem, 3vw, 2.45rem)/1.15 var(--serif);
+  letter-spacing: -.04em;
+}
+.note-hint, .note-privacy, .note-status {
+  color: var(--sub-text);
+  line-height: 1.55;
+}
+.note-hint { font-size: .96rem; }
+.note-privacy {
+  border-top: 1px solid var(--sub-rule);
+  padding-top: .9rem;
+  font-size: .92rem;
+}
+.note-sheet {
+  min-width: 0;
+  padding: clamp(1.4rem, 3vw, 3rem);
+  border: 1px solid #bdc9b8;
+  border-top: .28rem solid #45614e;
+  border-radius: 2px 2px 1.65rem 2px;
+  background: #fffef9;
+}
+.note-sheet-heading p {
+  margin-bottom: .5rem;
+  color: #53694f;
+  font-size: .92rem;
+  font-weight: 650;
+}
+.note-sheet-heading h2 {
+  font-size: clamp(1.85rem, 3vw, 2.7rem);
+  line-height: 1.08;
+}
+.note-sections { margin: 1.45rem 0 0; }
+.note-sections > div {
+  padding-block: .9rem 1rem;
+  border-top: 1px solid var(--sub-rule);
+}
+.note-sections dt {
+  margin: 0 0 .25rem;
+  font-weight: 650;
+}
+.note-sections dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--sub-text);
+}
+.note-sections dd[data-empty]:empty::before {
+  content: attr(data-empty);
+  color: #626f63;
+  font-style: italic;
+}
+.note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem 1.25rem;
+  margin-top: .8rem;
+}
+.note-print {
+  cursor: pointer;
+  min-height: 2.75rem;
+  padding: .5rem .15rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: .24em;
+  font-weight: 620;
+}
+.note-status:not(:empty) { margin-top: .75rem; }
+.note-fallback { max-width: 65ch; }
+.note-fallback ol { padding-left: 1.35rem; line-height: 1.8; }
+@media (max-width: 760px) {
+  .note-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  html, body, .note-page { background: white; }
+  .site-header, .site-footer, .skip, .note-page .sub-hero,
+  .note-page #note-editor, .note-actions, .note-status, .note-fallback a {
+    display: none !important;
+  }
+  .note-page .note-workspace, .note-sheet {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: white;
+    border: 0;
+    color: black;
+  }
+  .note-layout { display: block; }
+  .note-sections dd { color: black; orphans: 3; widows: 3; }
+  .note-sections dd[data-empty]:empty::before { content: none; }
+  .note-sections dt { break-after: avoid; }
+  .note-sheet-heading { break-after: avoid; }
+  .note-fallback li { margin-bottom: 3rem; }
+  body::before, body::after, .note-page::before, .note-page::after { display: none !important; }
+}
