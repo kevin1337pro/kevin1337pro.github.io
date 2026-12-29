@@ -1,6 +1,6 @@
 'use strict';
 const one=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
-const {models,mail,wa}=JSON.parse(one('#catalog').textContent);
+const {models,plans,mail,wa}=JSON.parse(one('#catalog').textContent);
 const {page,base}=document.body.dataset;
 const model=id=>models.find(m=>m.id===id);
 const asset=id=>base+'assets/'+id+'.webp';
@@ -59,7 +59,7 @@ if(!page){
   ix=(ix+shift+highlights.length)%highlights.length;const m=model(highlights[ix]);
   if(ix){alt.src=asset(m.id);alt.alt='NFC-Aufsteller '+m.name}
   alt.hidden=!ix;cover.hidden=!!ix;one('.hero').classList.toggle('alt',!!ix);
-  item.firstChild.nodeValue=m.name+' ';item.querySelector('span').textContent='ab '+m.price+' €';
+  item.firstChild.nodeValue=m.name+' ';item.querySelector('span').textContent=m.price+' €';
   item.href='./'+m.id+'/';
  }
  one('#prev').onclick=()=>slide(-1);one('#next').onclick=()=>slide(1);
@@ -110,9 +110,9 @@ const money=x=>x.toLocaleString('de-DE')+' €';
 function current(){
  const m=model(design.value);
  if(m)return m;
- if(design.value==='karte')return {name:'NFC-Karten',card:true};
- if(design.value==='eigen')return {name:'Eigene Idee',price:249,pack:'Unikat'};
- return {name:'Beratung zur Modellauswahl',price:69,pack:'offen'};
+ const selected=plans.find(p=>p.sample===design.value)||plans[1];
+ return {name:({karte:'NFC-Karte',premium:'Modell noch offen',eigen:'Eigene Idee'})[selected.sample],card:selected.sample==='karte',price:selected.price,pack:selected.name};
+
 }
 function updatePrice(){
  const m=current(),qty=amount.valueAsNumber,ok=amount.validity.valid;
@@ -123,17 +123,12 @@ function updatePrice(){
  audit.closest('.addon').hidden=!!m.card;
  audit.disabled=!!m.card;
  all('[data-count]').forEach(b=>b.disabled=Number(b.dataset.count)<0?qty<=1:qty>=999);
- if(m.card){
-  audit.checked=false;
-  one('#sumdesc').textContent=(ok?qty+' × ':'')+'NFC-Karte · '+target.value;
-  one('#total').textContent=ok?'Preis auf Anfrage':'Bitte 1 bis 999 Stück wählen';
-  one('#qnote').textContent=printSelect.selectedIndex===2?'Ohne QR-Code. Gib bitte an, ob wir den NFC-Link einrichten sollen.':'Wir erstellen dein Angebot passend zu Aufdruck und Stückzahl.';
-  return;
- }
+ if(m.card)audit.checked=false;
  if(m.id)thumb.src=asset((par?['papagei','papagei-qr','papagei-natur','papagei-ara'][variant.selectedIndex]:m.id)+'-s');
- one('#sumdesc').textContent=(m.pack==='offen'?'Einstiegspreis':m.pack)+(ok?' · '+qty+' × ab '+money(m.price)+(extra()?' + 79 €':''):'');
- one('#total').textContent=ok?'Gesamt ab '+money(qty*m.price+extra()):'Bitte 1 bis 999 Stück wählen';
- one('#qnote').textContent='Netto zzgl. MwSt. und Versand. '+(qty>=3?'Wir prüfen einen Staffelpreis für dich.':'Die Anfrage ist unverbindlich.');
+ one('#sumdesc').textContent=m.pack+(ok?' · '+qty+' × '+money(m.price)+(extra()?' + '+money(extra()):''):'');
+ one('#total').textContent=ok?'Gesamt '+money(qty*m.price+extra()):'Bitte 1 bis 999 Stück wählen';
+ const tip=m.card&&printSelect.selectedIndex===2?'Blanko ohne QR-Code.':qty>=3?'Wir prüfen einen Staffelpreis für dich.':'Die Anfrage ist unverbindlich.';
+ one('#qnote').textContent='Netto zzgl. MwSt. und Versand. '+tip;
 }
 function step(n){
  one('#first').hidden=n!==1;one('#second').hidden=n!==2;
@@ -141,10 +136,7 @@ function step(n){
  one('#copy span').textContent='Text kopieren';dialog.scrollTop=0;
 }
 function openOrder(id){
- const pack=id.startsWith('pack')?Number(id.slice(-1)):null;
- let selection=id==='menge'?'':id||page||previousChoice||'';
-
- if(pack!==null)selection=['werk-12','noir','eigen'][pack];
+ const selection=id==='menge'?(previousChoice||'premium'):id||page||previousChoice||'premium';
  if(id==='karte')target.value=cardPlatform;
  if(id==='menge')amount.value=Math.max(Number(amount.value)||0,3);
  if(selection==='papagei'&&page==='papagei'){
@@ -164,15 +156,16 @@ one('#edit').onclick=()=>{step(1);design.focus({preventScroll:true})};
 form.onsubmit=e=>{
  e.preventDefault();if(!form.reportValidity())return;
  const m=current(),qty=Number(amount.value);
- const lines=m.card?['Hallo PHINIX.MEDIA,','','ich möchte ein unverbindliches Angebot für '+qty+(qty===1?' NFC-Karte':' NFC-Karten')+' erhalten.','Ausführung: '+printSelect.value]:['Hallo PHINIX.MEDIA,','','ich möchte ein unverbindliches Angebot für '+qty+' NFC-Aufsteller erhalten.','Modell: '+m.name+(m.pack==='offen'?'':' ('+m.pack+')')];
+ const lines=m.card?['Hallo PHINIX.MEDIA,','','ich möchte ein unverbindliches Angebot für '+qty+(qty===1?' NFC-Karte':' NFC-Karten')+' erhalten.','Ausführung: '+printSelect.value]:['Hallo PHINIX.MEDIA,','','ich möchte ein unverbindliches Angebot für '+qty+' NFC-Aufsteller erhalten.','Modell: '+m.name+' ('+m.pack+')'];
  if(m.id==='papagei')lines.push('Motiv: '+variant.value);
  lines.push('Ziel: '+target.value);
  if(extra())lines.push('Mit Google-Profil-Check für einen Standort (+79 € einmalig)');
- if(!m.card)lines.push('Richtpreis: ab '+money(m.price*qty+extra())+' netto zzgl. MwSt. und Versand');
+ lines.push('Stückpreis '+m.pack+': '+money(m.price)+' netto');
+ lines.push('Gesamt: '+money(m.price*qty+extra())+' netto zzgl. MwSt. und Versand');
  if(company.value.trim())lines.push('Unternehmen: '+company.value.trim());
  if(note.value.trim())lines.push('Wünsche: '+note.value.trim());
  if(qty>=3)lines.push('Bitte prüft auch einen Staffelpreis.');
- lines.push('','Bitte nennt mir den Gesamtpreis und die mögliche Lieferzeit. Vielen Dank!');
+ lines.push('','Bitte bestätigt mir den Gesamtpreis mit Versand und die Lieferzeit. Vielen Dank!');
  output.textContent=lines.join('\n');
  one('#whatsapp').href='https://wa.me/'+wa+'?text='+encodeURIComponent(output.textContent);
  one('#email').href='mailto:'+mail+'?subject='+encodeURIComponent(m.card?'Anfrage NFC-Karten · '+qty+' × '+target.value:'Anfrage NFC-Aufsteller · '+qty+' × '+m.name)+'&body='+encodeURIComponent(lines.join('\r\n'));

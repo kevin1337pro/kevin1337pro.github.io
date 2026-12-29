@@ -315,3 +315,21 @@ h2{font-size:clamp(2.6rem,9.5vw,3.55rem)}
  .intro .actions .btn:first-child .icon{display:none}
 }
 
+
+.plan-link{display:inline-flex;align-items:center;gap:6px;color:#dedddb;font-size:.875rem;font-weight:550;margin-top:12px;line-height:1.55;text-decoration:underline;text-underline-offset:4px}
+.plan-link:hover{color:#ff994e}
+.plan-link svg{width:16px;height:16px}
+.intro .actions{margin-bottom:17px}
+@media(min-width:971px) and (max-width:1230px){
+  .package h3{font-size:2.08rem}
+  .pname span{padding:4px 7px;font-size:.74rem}
+  .pname{gap:6px}
+  .package p{min-height:4.59em}
+}
+@media(max-width:780px){
+  .plan-link{font-size:.82rem;margin-top:9px}
+  .intro .actions{margin-bottom:14px}
+}
+
+.intro .checks li{white-space:nowrap}
+@media(max-width:415px){.hero .intro .checks{gap:4px;font-size:clamp(.7rem,3.35vw,.83rem)}.hero .intro .checks li{gap:2px}.hero .intro .checks svg{width:13px}}
