@@ -1,0 +1,159 @@
+'use strict';
+const one=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const {models,mail,wa}=JSON.parse(one('#catalog').textContent);
+const {page,base}=document.body.dataset;
+const model=id=>models.find(m=>m.id===id);
+const asset=id=>base+'assets/'+id+'.webp';
+const safeStore={get:(k,def)=>{try{return JSON.parse(sessionStorage.getItem('phinix-'+k))??def}catch{return def}},set:(k,v)=>{try{sessionStorage.setItem('phinix-'+k,JSON.stringify(v))}catch{}}};
+const nav=one('#nav'),menu=one('#menu');
+function toggle(open){
+ nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);
+ menu.setAttribute('aria-label',open?'Menü schließen':'Menü öffnen');
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'));
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+const fav=new Set(safeStore.get('fav',[]).filter(model));
+const allcards=all('#grid .card'),filters=all('[data-filter]');
+let prefs=safeStore.get('filter',{category:'-1',expand:false});
+let filter=prefs.category,expand=prefs.expand;
+if(!filters.some(b=>b.dataset.filter===filter))filter='-1';
+function updateFav(){
+ all('[data-heart]').forEach(h=>{
+ const m=model(h.dataset.heart),has=fav.has(m.id);
+ h.setAttribute('aria-pressed',has);h.setAttribute('aria-label',m.name+(has?' aus Merkliste entfernen':' merken'));
+ });
+ if(!page)one('#favcount').textContent=fav.size;
+}
+function render(){
+ if(page)return;
+ const cards=allcards.filter(c=>filter==='-1'||c.dataset.cat===filter||(filter==='fav'&&fav.has(c.dataset.id)));
+ const limit=filter==='-1'&&!expand?8:cards.length;
+ const shown=new Set(cards.slice(0,limit));
+ for(const card of allcards)card.hidden=!shown.has(card);
+ for(const b of filters)b.setAttribute('aria-pressed',b.dataset.filter===filter);
+ one('.empty').hidden=!!cards.length;
+ one('#status').textContent=shown.size+' Designs angezeigt';
+ const more=one('#showall');more.hidden=filter!=='-1';
+ more.firstChild.nodeValue=expand?'Weniger anzeigen ':'Alle '+models.length+' Designs zeigen ';
+ more.classList.toggle('on',expand);
+ safeStore.set('filter',{category:filter,expand});
+}
+function syncFav(){
+ fav.clear();safeStore.get('fav',[]).filter(model).forEach(id=>fav.add(id));
+ updateFav();render();
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)syncFav()});
+all('[data-heart]').forEach(h=>h.onclick=()=>{
+ const id=h.dataset.heart;fav.has(id)?fav.delete(id):fav.add(id);
+ safeStore.set('fav',[...fav]);updateFav();render();
+});
+updateFav();
+if(!page){
+ render();
+ filters.forEach(b=>b.onclick=()=>{filter=b.dataset.filter;expand=false;render();if(innerWidth<531)b.scrollIntoView({block:'nearest',inline:'nearest'})});
+ one('#showall').onclick=()=>{expand=!expand;render();if(!expand)one('#designs').scrollIntoView();else allcards[8].querySelector('a').focus({preventScroll:true})};
+ const highlights=['noir','carbon','papagei','marea','kontur'];
+ let ix=0;const alt=one('#alternate'),cover=one('#cover'),item=one('#highlight');
+ function slide(shift){
+  ix=(ix+shift+highlights.length)%highlights.length;const m=model(highlights[ix]);
+  if(ix){alt.src=asset(m.id);alt.alt='NFC-Aufsteller '+m.name}
+  alt.hidden=!ix;cover.hidden=!!ix;one('.hero').classList.toggle('alt',!!ix);
+  item.firstChild.nodeValue=m.name+' ';item.querySelector('span').textContent='ab '+m.price+' €';
+  item.href='./'+m.id+'/';
+ }
+ one('#prev').onclick=()=>slide(-1);one('#next').onclick=()=>slide(1);
+ let start;const hero=one('.hero');
+ hero.addEventListener('touchstart',e=>{start=e.touches[0]},{passive:true});
+ hero.addEventListener('touchend',e=>{if(!start)return;const t=e.changedTouches[0],x=t.clientX-start.clientX,y=t.clientY-start.clientY;if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.6)slide(x>0?-1:1);start=null},{passive:true});
+ const photos=['Handy am Graupapagei mit NFC-Schild','Google-Bewertungsformular auf dem Smartphone neben dem Aufsteller','Beispiel für einen Google-Bewertungslink mit farbigem Papagei'];
+ all('.demo').forEach(button=>button.onclick=()=>{
+  all('.demo').forEach(b=>b.setAttribute('aria-pressed',b===button));
+  one('#demo-image').src=asset('tap-'+button.dataset.demo);
+  one('#demo-image').alt=photos[button.dataset.demo];
+ });
+}
+let variantIndex=0,displayGoal='Google-Bewertung';
+if(page){
+ const vid=one('#rotation'),pic=one('#product'),zoom=one('.zoom'),light=one('#light');
+ zoom.onclick=()=>{one('#light img').src=pic.src;light.showModal()};
+ function changeMedia(button){
+  const {variant,view}=button.dataset;const play=view==='360';
+  all('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b===button));
+  zoom.hidden=play;vid.hidden=!play;
+  if(play){vid.play().catch(()=>{});return}
+  vid.pause();pic.src=asset(view);pic.alt='Aufsteller Papagei – '+button.getAttribute('aria-label');
+  const index=Number(variant);variantIndex=index<4?index:index%2===0?2:0;
+  displayGoal=index>=6?'Facebook':index>=4?'Instagram':'Google-Bewertung';
+ }
+ all('[data-view]').forEach(b=>b.onclick=()=>changeMedia(b));
+ if(vid&&location.hash==='#varianten'){changeMedia(one('[data-view="360"]'));requestAnimationFrame(()=>one('.detail-media').scrollIntoView({block:'center'}))}
+}
+const dialog=one('#request'),form=one('#config'),amount=one('#amount'),design=one('#model'),target=one('#target'),variant=one('#variant'),note=one('#note'),company=one('#company');
+const audit=one('#audit'),extra=()=>audit.checked?79:0,output=one('#message');
+let previousChoice=null;
+const money=x=>x.toLocaleString('de-DE')+' €';
+
+function current(){
+ const m=model(design.value);
+ if(m)return m;
+ if(design.value==='eigen')return {name:'Eigene Idee',price:249,pack:'Unikat'};
+ return {name:'Beratung zur Modellauswahl',price:69,pack:'offen'};
+}
+function updatePrice(){
+ const m=current(),qty=amount.valueAsNumber,ok=amount.validity.valid;
+ const par=m.id==='papagei';one('#choice').hidden=!par;
+ const thumb=one('#mini');thumb.hidden=!m.id;
+ if(m.id)thumb.src=asset((par?['papagei','papagei-qr','papagei-natur','papagei-ara'][variant.selectedIndex]:m.id)+'-s');
+ one('#sumdesc').textContent=(m.pack==='offen'?'Einstiegspreis':m.pack)+(ok?' · '+qty+' × ab '+money(m.price)+(extra()?' + 79 €':''):'');
+ one('#total').textContent=ok?'Gesamt ab '+money(qty*m.price+extra()):'Bitte 1 bis 999 Stück wählen';
+ one('#qnote').textContent='Netto zzgl. MwSt. und Versand. '+(qty>=3?'Wir prüfen einen Staffelpreis für dich.':'Die Anfrage ist unverbindlich.');
+ all('[data-count]').forEach(b=>b.disabled=Number(b.dataset.count)<0?qty<=1:qty>=999);
+}
+function step(n){
+ one('#first').hidden=n!==1;one('#second').hidden=n!==2;
+ one('#step').textContent='Schritt '+n+' von 2';one('#reqtitle').firstChild.nodeValue=n===1?'Deine Anfrage':'Kontakt wählen';
+ one('#copy span').textContent='Text kopieren';dialog.scrollTop=0;
+}
+function openOrder(id){
+ const pack=id.startsWith('pack')?Number(id.slice(-1)):null;
+ let selection=id==='menge'?'':id||page||previousChoice||'';
+
+ if(pack!==null)selection=['werk-12','noir','eigen'][pack];
+ if(id==='menge')amount.value=Math.max(Number(amount.value)||0,3);
+ if(selection==='papagei'&&page==='papagei'){
+  variant.selectedIndex=variantIndex;target.value=displayGoal;
+ }
+ design.value=selection;step(1);updatePrice();dialog.showModal();dialog.scrollTop=0;
+}
+all('[data-order]').forEach(b=>b.onclick=()=>openOrder(b.dataset.order));
+all('dialog').forEach(d=>{
+ d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+ d.querySelector('[data-dismiss]').onclick=()=>d.close();
+});
+dialog.addEventListener('close',()=>previousChoice=design.value);
+all('[data-count]').forEach(b=>b.onclick=()=>{amount.value=Math.min(999,Math.max(1,Math.floor(+amount.value||1)+Number(b.dataset.count)));updatePrice()});
+form.addEventListener('input',updatePrice);form.addEventListener('change',updatePrice);
+one('#edit').onclick=()=>{step(1);design.focus({preventScroll:true})};
+form.onsubmit=e=>{
+ e.preventDefault();if(!form.reportValidity())return;
+ const m=current(),qty=Number(amount.value);
+ const lines=['Hallo PHINIX.MEDIA,','','ich möchte ein unverbindliches Angebot für '+qty+' NFC-Aufsteller erhalten.','Modell: '+m.name+(m.pack==='offen'?'':' ('+m.pack+')')];
+ if(m.id==='papagei')lines.push('Motiv: '+variant.value);
+ lines.push('Ziel: '+target.value);
+ if(extra())lines.push('Mit Google-Profil-Check für einen Standort (+79 € einmalig)');
+ lines.push('Richtpreis: ab '+money(m.price*qty+extra())+' netto zzgl. MwSt. und Versand');
+ if(company.value.trim())lines.push('Unternehmen: '+company.value.trim());
+ if(note.value.trim())lines.push('Wünsche: '+note.value.trim());
+ if(qty>=3)lines.push('Bitte prüft auch einen Staffelpreis.');
+ lines.push('','Bitte nennt mir den Gesamtpreis und die mögliche Lieferzeit. Vielen Dank!');
+ output.textContent=lines.join('\n');
+ one('#whatsapp').href='https://wa.me/'+wa+'?text='+encodeURIComponent(output.textContent);
+ one('#email').href='mailto:'+mail+'?subject='+encodeURIComponent('Anfrage NFC-Aufsteller · '+qty+' × '+m.name)+'&body='+encodeURIComponent(lines.join('\r\n'));
+ step(2);one('#whatsapp').focus({preventScroll:true});
+};
+one('#copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(output.textContent);one('#copy span').textContent='Text kopiert'}
+ catch{const range=document.createRange();range.selectNodeContents(output);getSelection().removeAllRanges();getSelection().addRange(range);one('#copy span').textContent='Text markiert – jetzt kopieren'}
+};
+
