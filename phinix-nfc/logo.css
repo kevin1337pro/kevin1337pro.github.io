@@ -1,0 +1,25 @@
+#logo-tools{margin-top:12px}
+#logo-tools .logo-row{display:flex;align-items:center;gap:4px;padding-right:6px;border:1px dashed #b6b6ba;border-radius:11px;background:#fafaf9}
+#logo-tools .logo-row:hover,#logo-tools .logo-row:focus-within{border-color:#c84215;background:#fff8f4}
+#logo-pick{display:flex;align-items:center;gap:11px;flex:1;min-width:0;padding:9px 11px;text-align:left;border-radius:10px}
+#logo-pick .logo-box{flex:none;display:grid;place-items:center;position:relative;width:38px;height:38px;border-radius:8px;overflow:hidden;background:#ffede4;color:#bd4018}
+#logo-pick .logo-box::before,#logo-pick .logo-box::after{content:'';position:absolute;width:16px;height:2px;border-radius:1px;background:currentColor}
+#logo-pick .logo-box::after{transform:rotate(90deg)}
+#logo-preview{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;background:repeating-conic-gradient(#e1e1e1 0 25%,#fff 0 50%) 0 0/12px 12px}
+#logo-pick .logo-info{display:block;min-width:0;font-size:.92rem;line-height:1.35}
+#logo-pick strong,#logo-send strong{font-weight:680}
+#logo-pick small,#logo-help,#logo-state,#logo-send p{font-size:.84rem;color:#57575e;line-height:1.38}
+#logo-pick small{margin-left:3px}
+#logo-help{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#logo-remove{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;font:400 1.65rem/1 Arial,sans-serif}
+#logo-remove:hover,#logo-remove:focus-visible{color:#ac3211;background:#ffede4}
+#logo-state:empty,#logo-share-state:empty{display:none}
+#logo-state:not(:empty),#logo-send p{margin:5px 0 0}
+#logo-state.logo-error{color:#a12716;font-weight:600}
+#logo-send{margin:14px 0;padding:13px;border:1px solid #f3d9c7;background:#fff8f4;border-radius:12px;font-size:.94rem}
+#logo-share{margin-top:11px;font-size:.95rem;min-height:44px;padding-block:11px}
+#logo-draft{padding-bottom:10px;margin-bottom:9px;border-bottom:1px solid #f3d9c7}
+#logo-eml{display:inline-flex;align-items:center;min-height:44px;padding-block:6px;line-height:1.35;color:#a33712;font-size:.9rem;font-weight:650;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+#logo-eml:hover,#logo-eml:focus-visible{color:#752608}
+#logo-send #logo-draft-help{margin:0}
+@media(max-width:425px){#logo-pick{gap:7px;padding:8px}#logo-pick .logo-box{width:32px;height:32px}#logo-pick small{display:none}#logo-pick strong::after{content:' (optional)';font-size:.8rem;font-weight:400;color:#57575e}#logo-pick .logo-info{font-size:.88rem}}

@@ -333,3 +333,77 @@ h2{font-size:clamp(2.6rem,9.5vw,3.55rem)}
 
 .intro .checks li{white-space:nowrap}
 @media(max-width:415px){.hero .intro .checks{gap:4px;font-size:clamp(.7rem,3.35vw,.83rem)}.hero .intro .checks li{gap:2px}.hero .intro .checks svg{width:13px}}
+
+/* Preisvergleich und Versand */
+.order-tools,.batch,.batch>div,.delivery,.package-sum,.demo-caption,.fastlinks,#restartFilm{display:flex;align-items:center}
+.order-tools{justify-content:space-between;gap:18px 26px;flex-wrap:wrap;margin-top:27px}
+.batch{gap:16px}
+.batch strong,.delivery strong{font-weight:680;letter-spacing:-.02em}
+.batch>div{border:1px solid #dcdcd7;padding:4px;gap:3px;border-radius:13px;background:#fff}
+.batch button{width:53px;height:40px;border-radius:9px;font-weight:650;font-size:.96rem;transition:background .16s}
+.batch button:hover{background:#ffede3}
+.batch button[aria-pressed=true]{background:var(--ink);color:#fff}
+.delivery{gap:13px}
+.delivery small{color:#5d5d61;display:block;font-size:.9rem}
+.delivery svg{width:29px;height:29px;color:#c54518}
+.tier-tip{font-size:.92rem;margin:14px 0 0;color:#563522;background:#fff2e8;border-left:3px solid var(--orange);padding:10px 14px}
+.price-grid{margin-top:24px}
+.package .checks{margin-bottom:24px}
+.package-sum{justify-content:space-between;margin-top:auto;gap:4px 12px;flex-wrap:wrap;padding:16px 0 14px;border-top:1px solid var(--line);font-size:.99rem}
+.package-sum strong{letter-spacing:-.02em}
+.package-sum small{font-size:.87rem;color:#57575e}
+.starpack .package-sum small{color:#dddde2}
+.package .btn{margin-top:0}
+#qnote{line-height:1.45}
+.fastlinks{gap:21px;flex-wrap:wrap}
+.fastlinks a{min-height:32px}
+#watchDemo{font-weight:660;text-decoration:none;color:#fff}
+#watchDemo svg{color:#ff864a;width:21px;height:21px}
+#watchDemo:hover{color:#ff986a}
+.how{grid-template-columns:1.22fr 1fr;gap:5%}
+.film-block{min-width:0}
+.film-block .demopic{background:#171516;aspect-ratio:16/9;border-radius:18px;position:relative}
+.film-block .demopic video,.film-block .demopic img{display:block;width:100%;height:100%;object-fit:contain;aspect-ratio:16/9}
+.film-block .demopic img{background:#f4efe8}
+.demo-caption{padding:10px 1px 0;justify-content:space-between;gap:5px 12px;color:#626267;font-size:.88rem;flex-wrap:wrap}
+#restartFilm{gap:6px;min-height:40px;font-size:.94rem;color:var(--ink);font-weight:670}
+#restartFilm .icon{color:#be401b}
+#restartFilm:hover{color:#a53817}
+@media(min-width:971px) and (max-width:1230px){
+ .package-sum{flex-direction:column;align-items:flex-start}
+ .package .checks{font-size:.96rem}
+}
+@media(max-width:970px){
+ .how{grid-template-columns:1fr 1fr}
+ .batch button{width:44px}
+ .delivery{font-size:.95rem;gap:9px}
+ .delivery small{font-size:.84rem}
+ .fastlinks{gap:14px}
+ .fastlinks a{font-size:.82rem}
+}
+@media(max-width:780px){
+ .fastlinks{gap:12px 19px}
+ .how{grid-template-columns:1fr;gap:21px}
+ .film-block .demopic{border-radius:14px}
+ .order-tools{margin-top:20px;gap:14px}
+ .price-grid{margin-top:20px}
+ .package-sum{padding:13px 0}
+ .delivery{gap:10px}
+ .delivery svg{width:24px;height:24px}
+ .batch{gap:11px}
+ .batch>div{padding:3px}
+ .batch button{width:clamp(41px,12vw,53px);height:40px}
+ .delivery small{font-size:.82rem}
+ .demo-caption{padding-top:4px}
+ .package .checks{margin-bottom:18px}
+}
+@media(max-width:375px){
+ .batch{gap:8px;font-size:.89rem}
+ .demo-caption,#restartFilm{font-size:.81rem}
+ .fastlinks{gap:11px}
+ .fastlinks a{font-size:.74rem;gap:4px}
+ .package-sum small{font-size:.82rem}
+ .package-sum strong{font-size:.91rem}
+ .package{padding-inline:19px}
+}
+

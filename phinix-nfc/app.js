@@ -1,6 +1,6 @@
 'use strict';
 const one=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
-const {models,plans,mail,wa}=JSON.parse(one('#catalog').textContent);
+const {models,plans,mail,wa,shipping}=JSON.parse(one('#catalog').textContent);
 const {page,base}=document.body.dataset;
 const model=id=>models.find(m=>m.id===id);
 const asset=id=>base+'assets/'+id+'.webp';
@@ -66,9 +66,26 @@ if(!page){
  let start;const hero=one('.hero');
  hero.addEventListener('touchstart',e=>{start=e.touches[0]},{passive:true});
  hero.addEventListener('touchend',e=>{if(!start)return;const t=e.changedTouches[0],x=t.clientX-start.clientX,y=t.clientY-start.clientY;if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.6)slide(x>0?-1:1);start=null},{passive:true});
+ const movie=one('#film-player'),still=one('#demo-image'),restart=one('#restartFilm');
+ const playFilm=()=>{
+  movie.hidden=false;still.hidden=true;
+  movie.currentTime=0;
+  movie.play().catch(()=>{restart.querySelector('span').textContent='Film ansehen'});
+ };
+ restart.onclick=playFilm;
+ one('#watchDemo').onclick=e=>{
+  e.preventDefault();
+  one('#funktion').scrollIntoView({block:'start',behavior:'instant'});
+  movie.focus({preventScroll:true});
+  playFilm();
+ };
+ movie.addEventListener('play',()=>{restart.querySelector('span').textContent='Von vorn starten'});
+ movie.addEventListener('ended',()=>{restart.querySelector('span').textContent='Noch mal ansehen'});
  const photos=['Handy am Graupapagei mit NFC-Schild','Google-Bewertungsformular auf dem Smartphone neben dem Aufsteller','Beispiel für einen Google-Bewertungslink mit farbigem Papagei'];
  all('.demo').forEach(button=>button.onclick=()=>{
   all('.demo').forEach(b=>b.setAttribute('aria-pressed',b===button));
+  if(!movie.paused)movie.pause();
+  movie.hidden=true;still.hidden=false;restart.querySelector('span').textContent='Zurück zum Film';
   one('#demo-image').src=asset('tap-'+button.dataset.demo);
   one('#demo-image').alt=photos[button.dataset.demo];
  });
@@ -105,7 +122,20 @@ platformButtons.forEach(b=>b.onclick=()=>setPlatform(b.dataset.platform));
 target.addEventListener('change',()=>{
  if(design.value==='karte'&&platformButtons.some(b=>b.dataset.platform===target.value))setPlatform(target.value);
 });
-const money=x=>x.toLocaleString('de-DE')+' €';
+const money=x=>x.toLocaleString('de-DE',{minimumFractionDigits:Number.isInteger(x)?0:2,maximumFractionDigits:2})+' €';
+const postage=shipping.cents/100;
+const totalWithShipping=subtotal=>(subtotal*100+shipping.cents)/100;
+let compareQty=1;
+function compare(qty){
+ compareQty=qty;
+ all('[data-qty]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.qty===qty));
+ all('.package-sum').forEach((box,i)=>{
+  box.querySelector('small').textContent=qty+' Stück inkl. Versand';
+  box.querySelector('strong').textContent=money(totalWithShipping(plans[i].price*qty))+' netto';
+ });
+ one('#tier-tip').hidden=qty<3;
+}
+all('[data-qty]').forEach(b=>b.onclick=()=>compare(+b.dataset.qty));
 
 function current(){
  const m=model(design.value);
@@ -125,10 +155,13 @@ function updatePrice(){
  all('[data-count]').forEach(b=>b.disabled=Number(b.dataset.count)<0?qty<=1:qty>=999);
  if(m.card)audit.checked=false;
  if(m.id)thumb.src=asset((par?['papagei','papagei-qr','papagei-natur','papagei-ara'][variant.selectedIndex]:m.id)+'-s');
- one('#sumdesc').textContent=m.pack+(ok?' · '+qty+' × '+money(m.price)+(extra()?' + '+money(extra()):''):'');
- one('#total').textContent=ok?'Gesamt '+money(qty*m.price+extra()):'Bitte 1 bis 999 Stück wählen';
- const tip=m.card&&printSelect.selectedIndex===2?'Blanko ohne QR-Code.':qty>=3?'Wir prüfen einen Staffelpreis für dich.':'Die Anfrage ist unverbindlich.';
- one('#qnote').textContent='Netto zzgl. MwSt. und Versand. '+tip;
+ one('#sumdesc').textContent=m.pack+(ok?' · '+qty+' × '+money(m.price)+(extra()?' + '+money(extra())+' Profil-Check':'')+' + '+money(postage)+' Versand':'');
+ one('#total').textContent=ok?'Gesamt '+money(totalWithShipping(qty*m.price+extra())):'Bitte 1 bis 999 Stück wählen';
+ const notes=['Netto zzgl. MwSt. · Deutschland · '+shipping.lead+'.'];
+ if(m.card&&printSelect.selectedIndex===2)notes.push('Blanko ohne QR-Code.');
+ if(m.pack==='Unikat')notes.push('Korrekturen vereinbaren wir vorab.');
+ if(qty>=3)notes.push('Wir fragen deinen Staffelpreis an. Hier siehst du den regulären Preis.');
+ one('#qnote').textContent=notes.join(' ');
 }
 function step(n){
  one('#first').hidden=n!==1;one('#second').hidden=n!==2;
@@ -138,13 +171,19 @@ function step(n){
 function openOrder(id){
  const selection=id==='menge'?(previousChoice||'premium'):id||page||previousChoice||'premium';
  if(id==='karte')target.value=cardPlatform;
- if(id==='menge')amount.value=Math.max(Number(amount.value)||0,3);
+ if(id==='menge')amount.value=Math.max(compareQty,Number(amount.value)||0,3);
  if(selection==='papagei'&&page==='papagei'){
   variant.selectedIndex=variantIndex;target.value=displayGoal;
  }
  design.value=selection;step(1);updatePrice();dialog.showModal();dialog.scrollTop=0;
 }
-all('[data-order]').forEach(b=>b.onclick=()=>openOrder(b.dataset.order));
+all('[data-order]').forEach(b=>b.onclick=()=>{
+ if(b.closest('.price-grid')){
+  amount.value=compareQty;
+  audit.checked=false;
+ }
+ openOrder(b.dataset.order);
+});
 all('dialog').forEach(d=>{
  d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
  d.querySelector('[data-dismiss]').onclick=()=>d.close();
@@ -161,11 +200,17 @@ form.onsubmit=e=>{
  lines.push('Ziel: '+target.value);
  if(extra())lines.push('Mit Google-Profil-Check für einen Standort (+79 € einmalig)');
  lines.push('Stückpreis '+m.pack+': '+money(m.price)+' netto');
- lines.push('Gesamt: '+money(m.price*qty+extra())+' netto zzgl. MwSt. und Versand');
+ const subtotal=m.price*qty+extra();
+ lines.push('Zwischensumme: '+money(subtotal)+' netto');
+ lines.push('Versand (Deutschland): '+money(postage)+' netto');
+ lines.push('Gesamt: '+money(totalWithShipping(subtotal))+' netto zzgl. MwSt.');
+ lines.push('Lieferzeit: '+shipping.lead);
+ if(m.pack==='Unikat')lines.push('Bitte stimmt den Umfang und die Korrekturen vorab mit mir ab.');
+ const logo=window.phinixLogoLine?.();if(logo)lines.push(logo);
  if(company.value.trim())lines.push('Unternehmen: '+company.value.trim());
  if(note.value.trim())lines.push('Wünsche: '+note.value.trim());
- if(qty>=3)lines.push('Bitte prüft auch einen Staffelpreis.');
- lines.push('','Bitte bestätigt mir den Gesamtpreis mit Versand und die Lieferzeit. Vielen Dank!');
+ if(qty>=3)lines.push('Bitte nennt mir für diese Menge einen individuellen Staffelpreis.');
+ lines.push('','Bitte sendet mir euer Angebot. Vielen Dank!');
  output.textContent=lines.join('\n');
  one('#whatsapp').href='https://wa.me/'+wa+'?text='+encodeURIComponent(output.textContent);
  one('#email').href='mailto:'+mail+'?subject='+encodeURIComponent(m.card?'Anfrage NFC-Karten · '+qty+' × '+target.value:'Anfrage NFC-Aufsteller · '+qty+' × '+m.name)+'&body='+encodeURIComponent(lines.join('\r\n'));
